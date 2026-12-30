@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Windows.Forms;
 using D365WebResourceMapper.Models;
+using D365WebResourceMapper.Services;
 
 namespace D365WebResourceMapper.Forms
 {
@@ -34,22 +35,22 @@ namespace D365WebResourceMapper.Forms
 
         public BatchImportDialog(IReadOnlyList<string> recentFolders, string? initialPrefix)
         {
-            Text = "按目录批量添加映射";
+            Text = L.T("按目录批量添加映射", "Batch Import from Folder");
             FormBorderStyle = FormBorderStyle.Sizable;
             MinimumSize = new Size(760, 480);
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(820, 520);
+            ClientSize = new Size(840, 520);
             Font = new Font("Microsoft YaHei UI", 9F);
 
             var lblFolder = new Label
             {
-                Text = "本地目录:",
+                Text = L.T("本地目录:", "Local Folder:"),
                 Location = new Point(20, 22),
                 AutoSize = true
             };
             _cmbFolder = new ComboBox
             {
-                Location = new Point(155, 19),
+                Location = new Point(165, 19),
                 Width = 545,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 DropDownStyle = ComboBoxStyle.DropDown
@@ -64,16 +65,16 @@ namespace D365WebResourceMapper.Forms
 
             var btnBrowse = new Button
             {
-                Text = "选择目录...",
-                Location = new Point(710, 17),
-                Size = new Size(90, 27),
+                Text = L.T("选择目录...", "Browse..."),
+                Location = new Point(720, 17),
+                Size = new Size(100, 27),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
 
             var lblRecentHint = new Label
             {
-                Text = "提示：下拉可快速选择最近 10 次目录；选中后点「选择目录...」会直接打开该路径",
-                Location = new Point(155, 47),
+                Text = L.T("提示：下拉可快速选择最近 10 次目录；选中后点「选择目录...」会直接打开该路径", "Tip: Dropdown lists the 10 most recent folders; Browse opens the selected path directly"),
+                Location = new Point(165, 47),
                 AutoSize = true,
                 ForeColor = Color.DimGray,
                 Font = new Font("Microsoft YaHei UI", 8F)
@@ -81,42 +82,42 @@ namespace D365WebResourceMapper.Forms
 
             var lblPrefix = new Label
             {
-                Text = "WebResource 前缀:",
+                Text = L.T("WebResource 前缀:", "WebResource Prefix:"),
                 Location = new Point(20, 76),
                 AutoSize = true
             };
             _txtPrefix = new TextBox
             {
-                Location = new Point(155, 73),
-                Width = 280,
+                Location = new Point(165, 73),
+                Width = 260,
                 Text = string.IsNullOrWhiteSpace(initialPrefix) ? "new_/" : initialPrefix
             };
             var lblPrefixHint = new Label
             {
-                Text = "修改前缀将实时刷新下方预览（如 asia_/ 或 asia_/script/）",
-                Location = new Point(445, 76),
+                Text = L.T("修改前缀将实时刷新下方预览（如 asia_/ 或 asia_/script/）", "Updates preview live (e.g. new_/ or new_/scripts/)"),
+                Location = new Point(435, 76),
                 AutoSize = true,
                 ForeColor = Color.DimGray
             };
 
             var lblExt = new Label
             {
-                Text = "文件后缀过滤:",
+                Text = L.T("文件后缀过滤:", "Extensions Filter:"),
                 Location = new Point(20, 112),
                 AutoSize = true
             };
             _txtExtensions = new TextBox
             {
-                Location = new Point(155, 109),
-                Width = 420,
+                Location = new Point(165, 109),
+                Width = 400,
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                 Text = ".js;.html;.htm;.css;.xml;.json;.svg;.png;.jpg;.gif;.ico;.resx"
             };
 
             _chkIncludeSubfolders = new CheckBox
             {
-                Text = "包含子目录",
-                Location = new Point(590, 111),
+                Text = L.T("包含子目录", "Subfolders"),
+                Location = new Point(580, 111),
                 AutoSize = true,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 Checked = true
@@ -124,22 +125,22 @@ namespace D365WebResourceMapper.Forms
 
             var btnRescan = new Button
             {
-                Text = "重新扫描",
-                Location = new Point(710, 107),
-                Size = new Size(90, 27),
+                Text = L.T("重新扫描", "Rescan"),
+                Location = new Point(720, 107),
+                Size = new Size(100, 27),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
 
             var lblPreview = new Label
             {
-                Text = "将要导入的映射预览（可直接双击修改 WebResource 名称，或取消勾选不需要的文件）:",
+                Text = L.T("将要导入的映射预览（可直接双击修改 WebResource 名称，或取消勾选不需要的文件）:", "Import Preview (edit WebResource names inline or uncheck unwanted files):"),
                 Location = new Point(20, 146),
                 AutoSize = true
             };
 
             _lblCount = new Label
             {
-                Text = "共 0 个文件",
+                Text = L.T("共 0 个文件", "0 files"),
                 Location = new Point(700, 146),
                 AutoSize = true,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
@@ -149,7 +150,7 @@ namespace D365WebResourceMapper.Forms
             _gridPreview = new DataGridView
             {
                 Location = new Point(20, 170),
-                Size = new Size(780, 290),
+                Size = new Size(800, 290),
                 Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
                 AutoGenerateColumns = false,
                 AllowUserToAddRows = false,
@@ -165,21 +166,21 @@ namespace D365WebResourceMapper.Forms
             _gridPreview.Columns.Add(new DataGridViewCheckBoxColumn
             {
                 DataPropertyName = nameof(PreviewRow.Selected),
-                HeaderText = "导入",
+                HeaderText = L.T("导入", "Import"),
                 FillWeight = 8,
                 MinimumWidth = 48
             });
             _gridPreview.Columns.Add(new DataGridViewTextBoxColumn
             {
                 DataPropertyName = nameof(PreviewRow.WebResourceName),
-                HeaderText = "WebResource 名称（可编辑）",
+                HeaderText = L.T("WebResource 名称（可编辑）", "WebResource Name (Editable)"),
                 ReadOnly = false,
                 FillWeight = 42
             });
             _gridPreview.Columns.Add(new DataGridViewTextBoxColumn
             {
                 DataPropertyName = nameof(PreviewRow.LocalFilePath),
-                HeaderText = "本地文件路径",
+                HeaderText = L.T("本地文件路径", "Local File Path"),
                 ReadOnly = true,
                 FillWeight = 50
             });
@@ -187,24 +188,24 @@ namespace D365WebResourceMapper.Forms
 
             var btnSelectAll = new Button
             {
-                Text = "全选",
+                Text = L.T("全选", "Select All"),
                 Location = new Point(20, 474),
-                Size = new Size(68, 30),
+                Size = new Size(78, 30),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Left
             };
             var btnUnselectAll = new Button
             {
-                Text = "全不选",
-                Location = new Point(96, 474),
-                Size = new Size(74, 30),
+                Text = L.T("全不选", "Select None"),
+                Location = new Point(106, 474),
+                Size = new Size(88, 30),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Left
             };
 
             var btnOk = new Button
             {
-                Text = "导入勾选文件",
-                Location = new Point(576, 472),
-                Size = new Size(132, 32),
+                Text = L.T("导入勾选文件", "Import Checked"),
+                Location = new Point(590, 472),
+                Size = new Size(138, 32),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
                 BackColor = Color.FromArgb(0, 120, 212),
                 ForeColor = Color.White,
@@ -214,9 +215,9 @@ namespace D365WebResourceMapper.Forms
 
             var btnCancel = new Button
             {
-                Text = "取消",
+                Text = L.T("取消", "Cancel"),
                 DialogResult = DialogResult.Cancel,
-                Location = new Point(720, 472),
+                Location = new Point(740, 472),
                 Size = new Size(80, 32),
                 Anchor = AnchorStyles.Bottom | AnchorStyles.Right
             };
@@ -225,7 +226,7 @@ namespace D365WebResourceMapper.Forms
             {
                 using var fbd = new FolderBrowserDialog
                 {
-                    Description = "选择包含 WebResource 本地文件的目录"
+                    Description = L.T("选择包含 WebResource 本地文件的目录", "Select local folder containing WebResource files")
                 };
 
                 var currentPath = _cmbFolder.Text.Trim();
@@ -324,7 +325,7 @@ namespace D365WebResourceMapper.Forms
 
                 if (ImportedItems.Count == 0)
                 {
-                    MessageBox.Show(this, "请至少勾选一条有效的映射记录。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, L.T("请至少勾选一条有效的映射记录。", "Please check at least one valid mapping."), L.T("提示", "Notice"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -448,7 +449,7 @@ namespace D365WebResourceMapper.Forms
         private void UpdateCountLabel()
         {
             var selectedCount = _previewRows.Count(r => r.Selected);
-            _lblCount.Text = $"已选 {selectedCount} / 共 {_previewRows.Count} 个文件";
+            _lblCount.Text = L.T($"已选 {selectedCount} / 共 {_previewRows.Count} 个文件", $"Selected {selectedCount} / {_previewRows.Count} files");
         }
     }
 }

@@ -188,7 +188,7 @@ namespace D365WebResourceMapper.Services
         {
             if (string.IsNullOrWhiteSpace(config.D365Url))
             {
-                throw new InvalidOperationException("请先填写 D365 环境地址。");
+                throw new InvalidOperationException(L.T("请先填写 D365 环境地址。", "Please configure the D365 environment URL first."));
             }
 
             var envUrl = NormalizeEnvironmentUrl(config.D365Url);

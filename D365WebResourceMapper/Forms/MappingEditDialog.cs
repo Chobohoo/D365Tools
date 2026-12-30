@@ -3,6 +3,7 @@ using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
 using D365WebResourceMapper.Models;
+using D365WebResourceMapper.Services;
 
 namespace D365WebResourceMapper.Forms
 {
@@ -18,31 +19,33 @@ namespace D365WebResourceMapper.Forms
 
         public MappingEditDialog(MappingItem? existing = null)
         {
-            Text = existing == null ? "添加 WebResource 映射" : "编辑 WebResource 映射";
+            Text = existing == null
+                ? L.T("添加 WebResource 映射", "Add WebResource Mapping")
+                : L.T("编辑 WebResource 映射", "Edit WebResource Mapping");
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(560, 200);
+            ClientSize = new Size(580, 200);
             Font = new Font("Microsoft YaHei UI", 9F);
 
             var lblName = new Label
             {
-                Text = "WebResource 名称:",
+                Text = L.T("WebResource 名称:", "WebResource Name:"),
                 Location = new Point(20, 24),
                 AutoSize = true
             };
             _txtWebResourceName = new TextBox
             {
-                Location = new Point(155, 21),
-                Width = 380,
+                Location = new Point(165, 21),
+                Width = 390,
                 Text = existing?.WebResourceName ?? string.Empty
             };
 
             var lblNameHint = new Label
             {
-                Text = "D365 中的唯一名称，例如: new_/js/account.js 或 new_account.js",
-                Location = new Point(155, 48),
+                Text = L.T("D365 中的唯一名称，例如: new_/js/account.js 或 new_account.js", "Unique name in D365, e.g. new_/js/account.js or new_account.js"),
+                Location = new Point(165, 48),
                 AutoSize = true,
                 ForeColor = Color.DimGray,
                 Font = new Font("Microsoft YaHei UI", 8F)
@@ -50,29 +53,31 @@ namespace D365WebResourceMapper.Forms
 
             var lblPath = new Label
             {
-                Text = "本地文件路径:",
+                Text = L.T("本地文件路径:", "Local File Path:"),
                 Location = new Point(20, 80),
                 AutoSize = true
             };
             _txtLocalFilePath = new TextBox
             {
-                Location = new Point(155, 77),
-                Width = 295,
+                Location = new Point(165, 77),
+                Width = 300,
                 Text = existing?.LocalFilePath ?? string.Empty
             };
 
             var btnBrowse = new Button
             {
-                Text = "浏览...",
-                Location = new Point(458, 75),
-                Size = new Size(77, 27)
+                Text = L.T("浏览...", "Browse..."),
+                Location = new Point(473, 75),
+                Size = new Size(82, 27)
             };
             btnBrowse.Click += (s, e) =>
             {
                 using var ofd = new OpenFileDialog
                 {
-                    Title = "选择本地文件",
-                    Filter = "Web 资源文件 (*.js;*.html;*.htm;*.css;*.xml;*.json;*.svg;*.png;*.jpg;*.gif;*.ico;*.resx)|*.js;*.html;*.htm;*.css;*.xml;*.json;*.svg;*.png;*.jpg;*.gif;*.ico;*.resx|所有文件 (*.*)|*.*"
+                    Title = L.T("选择本地文件", "Select Local File"),
+                    Filter = L.T(
+                        "Web 资源文件 (*.js;*.html;*.htm;*.css;*.xml;*.json;*.svg;*.png;*.jpg;*.gif;*.ico;*.resx)|*.js;*.html;*.htm;*.css;*.xml;*.json;*.svg;*.png;*.jpg;*.gif;*.ico;*.resx|所有文件 (*.*)|*.*",
+                        "Web Resources (*.js;*.html;*.htm;*.css;*.xml;*.json;*.svg;*.png;*.jpg;*.gif;*.ico;*.resx)|*.js;*.html;*.htm;*.css;*.xml;*.json;*.svg;*.png;*.jpg;*.gif;*.ico;*.resx|All Files (*.*)|*.*")
                 };
 
                 if (!string.IsNullOrWhiteSpace(_txtLocalFilePath.Text) && File.Exists(_txtLocalFilePath.Text))
@@ -92,16 +97,16 @@ namespace D365WebResourceMapper.Forms
 
             _chkEnabled = new CheckBox
             {
-                Text = "勾选启用（参与本地映射和一键 Save + Publish）",
-                Location = new Point(155, 114),
+                Text = L.T("勾选启用（参与本地映射和一键 Save + Publish）", "Enabled (include in local mapping & Save + Publish)"),
+                Location = new Point(165, 114),
                 AutoSize = true,
                 Checked = existing?.Enabled ?? true
             };
 
             var btnOk = new Button
             {
-                Text = "确定",
-                Location = new Point(365, 152),
+                Text = L.T("确定", "OK"),
+                Location = new Point(385, 152),
                 Size = new Size(80, 30),
                 BackColor = Color.FromArgb(0, 120, 212),
                 ForeColor = Color.White,
@@ -112,13 +117,13 @@ namespace D365WebResourceMapper.Forms
             {
                 if (string.IsNullOrWhiteSpace(_txtWebResourceName.Text))
                 {
-                    MessageBox.Show(this, "请填写 WebResource 名称。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, L.T("请填写 WebResource 名称。", "Please enter the WebResource name."), L.T("提示", "Notice"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
                 if (string.IsNullOrWhiteSpace(_txtLocalFilePath.Text))
                 {
-                    MessageBox.Show(this, "请选择本地文件路径。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, L.T("请选择本地文件路径。", "Please select a local file path."), L.T("提示", "Notice"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -128,9 +133,9 @@ namespace D365WebResourceMapper.Forms
 
             var btnCancel = new Button
             {
-                Text = "取消",
+                Text = L.T("取消", "Cancel"),
                 DialogResult = DialogResult.Cancel,
-                Location = new Point(455, 152),
+                Location = new Point(475, 152),
                 Size = new Size(80, 30)
             };
 

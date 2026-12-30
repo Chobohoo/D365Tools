@@ -130,7 +130,9 @@ namespace D365WebResourceMapper.Services
 
             CurrentPort = port;
             IsRunning = true;
-            Log($"本地映射代理已启动 (127.0.0.1:{port})，已接管系统代理。请在浏览器中按 Ctrl+Shift+R 强制刷新（或 F12 勾选 Disable cache）。");
+            Log(L.T(
+                $"本地映射代理已启动 (127.0.0.1:{port})，已接管系统代理。请在浏览器中按 Ctrl+Shift+R 强制刷新（或 F12 勾选 Bypass for network）。",
+                $"Local proxy started (127.0.0.1:{port}) and system proxy enabled. Press Ctrl+Shift+R in browser (with Service Worker 'Bypass for network' checked)."));
         }
 
         public void Stop()
@@ -175,7 +177,7 @@ namespace D365WebResourceMapper.Services
                 _explicitEndPoint = null;
                 _proxyServer = null;
                 IsRunning = false;
-                Log("本地映射代理已停止，系统代理已恢复原样。");
+                Log(L.T("本地映射代理已停止，系统代理已恢复原样。", "Local proxy stopped and system proxy restored."));
             }
         }
 
@@ -212,7 +214,9 @@ namespace D365WebResourceMapper.Services
                 {
                     proxyServer.UpStreamHttpProxy = new ExternalProxy(host, port);
                     proxyServer.UpStreamHttpsProxy = new ExternalProxy(host, port);
-                    Log($"检测到已有系统代理 ({host}:{port})，已自动配置为上游链式转发。");
+                    Log(L.T(
+                        $"检测到已有系统代理 ({host}:{port})，已自动配置为上游链式转发。",
+                        $"Detected existing system proxy ({host}:{port}); configured upstream chaining automatically."));
                 }
             }
             catch
@@ -379,7 +383,9 @@ namespace D365WebResourceMapper.Services
 
             if (string.IsNullOrWhiteSpace(mapping.LocalFilePath) || !File.Exists(mapping.LocalFilePath))
             {
-                Log($"[警告] 命中 {resourceName}，但本地文件不存在: {mapping.LocalFilePath}");
+                Log(L.T(
+                    $"[警告] 命中 {resourceName}，但本地文件不存在: {mapping.LocalFilePath}",
+                    $"[Warning] Matched {resourceName}, but local file not found: {mapping.LocalFilePath}"));
                 return Task.CompletedTask;
             }
 
@@ -408,7 +414,9 @@ namespace D365WebResourceMapper.Services
             }
             catch (Exception ex)
             {
-                Log($"[错误] 读取本地文件失败 ({mapping.LocalFilePath}): {ex.Message}");
+                Log(L.T(
+                    $"[错误] 读取本地文件失败 ({mapping.LocalFilePath}): {ex.Message}",
+                    $"[Error] Failed to read local file ({mapping.LocalFilePath}): {ex.Message}"));
             }
 
             return Task.CompletedTask;

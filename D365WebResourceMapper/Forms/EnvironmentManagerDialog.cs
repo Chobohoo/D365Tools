@@ -21,32 +21,32 @@ namespace D365WebResourceMapper.Forms
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
-            Text = "管理 D365 环境列表";
+            Text = L.T("管理 D365 环境列表", "Manage D365 Environments");
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(560, 360);
+            ClientSize = new Size(580, 360);
             Font = new Font("Microsoft YaHei UI", 9F);
 
             var lblAdd = new Label
             {
-                Text = "新增环境地址:",
+                Text = L.T("新增环境地址:", "New Environment URL:"),
                 Location = new Point(20, 22),
                 AutoSize = true
             };
 
             _txtNewEnv = new TextBox
             {
-                Location = new Point(120, 19),
-                Width = 330
+                Location = new Point(160, 19),
+                Width = 305
             };
 
             var btnAdd = new Button
             {
-                Text = "+ 添加",
-                Location = new Point(458, 17),
-                Size = new Size(80, 27),
+                Text = L.T("+ 添加", "+ Add"),
+                Location = new Point(473, 17),
+                Size = new Size(85, 27),
                 BackColor = Color.FromArgb(0, 120, 212),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat
@@ -55,8 +55,8 @@ namespace D365WebResourceMapper.Forms
 
             var lblHint = new Label
             {
-                Text = "示例: https://org-dev.crm5.dynamics.com（可连续添加多个环境，供各分组下拉选择）",
-                Location = new Point(120, 47),
+                Text = L.T("示例: https://org-dev.crm5.dynamics.com（可连续添加多个环境，供各分组下拉选择）", "e.g. https://org-dev.crm5.dynamics.com (add multiple environments for groups)"),
+                Location = new Point(160, 47),
                 AutoSize = true,
                 ForeColor = Color.DimGray,
                 Font = new Font("Microsoft YaHei UI", 8F)
@@ -64,7 +64,7 @@ namespace D365WebResourceMapper.Forms
 
             var lblList = new Label
             {
-                Text = "已保存的环境列表:",
+                Text = L.T("已保存的环境列表:", "Saved Environments:"),
                 Location = new Point(20, 76),
                 AutoSize = true
             };
@@ -72,35 +72,35 @@ namespace D365WebResourceMapper.Forms
             _lstEnvs = new ListBox
             {
                 Location = new Point(20, 98),
-                Size = new Size(430, 198),
+                Size = new Size(445, 198),
                 SelectionMode = SelectionMode.MultiExtended
             };
 
             var btnDelete = new Button
             {
-                Text = "删除选中",
-                Location = new Point(458, 98),
-                Size = new Size(80, 28)
+                Text = L.T("删除选中", "Remove"),
+                Location = new Point(473, 98),
+                Size = new Size(85, 28)
             };
 
             var btnMoveUp = new Button
             {
-                Text = "上移",
-                Location = new Point(458, 134),
-                Size = new Size(80, 28)
+                Text = L.T("上移", "Move Up"),
+                Location = new Point(473, 134),
+                Size = new Size(85, 28)
             };
 
             var btnMoveDown = new Button
             {
-                Text = "下移",
-                Location = new Point(458, 170),
-                Size = new Size(80, 28)
+                Text = L.T("下移", "Move Down"),
+                Location = new Point(473, 170),
+                Size = new Size(85, 28)
             };
 
             var btnOk = new Button
             {
-                Text = "保存",
-                Location = new Point(370, 312),
+                Text = L.T("保存", "Save"),
+                Location = new Point(385, 312),
                 Size = new Size(80, 32),
                 BackColor = Color.FromArgb(0, 120, 212),
                 ForeColor = Color.White,
@@ -110,10 +110,10 @@ namespace D365WebResourceMapper.Forms
 
             var btnCancel = new Button
             {
-                Text = "取消",
+                Text = L.T("取消", "Cancel"),
                 DialogResult = DialogResult.Cancel,
-                Location = new Point(458, 312),
-                Size = new Size(80, 32)
+                Location = new Point(473, 312),
+                Size = new Size(85, 32)
             };
 
             btnAdd.Click += (s, e) => AddEnvironmentFromInput();
@@ -212,14 +212,14 @@ namespace D365WebResourceMapper.Forms
             }
             catch
             {
-                MessageBox.Show(this, "环境地址格式不正确，例如: https://org.crm5.dynamics.com", "提示",
+                MessageBox.Show(this, L.T("环境地址格式不正确，例如: https://org.crm5.dynamics.com", "Invalid environment URL, e.g. https://org.crm5.dynamics.com"), L.T("提示", "Notice"),
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return false;
             }
 
             if (Environments.Any(e => string.Equals(e, normalized, StringComparison.OrdinalIgnoreCase)))
             {
-                MessageBox.Show(this, $"环境 {normalized} 已在列表中。", "提示",
+                MessageBox.Show(this, L.T($"环境 {normalized} 已在列表中。", $"Environment {normalized} already exists."), L.T("提示", "Notice"),
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 _txtNewEnv.Clear();
                 return true;

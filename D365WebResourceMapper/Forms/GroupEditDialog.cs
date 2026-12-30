@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using D365WebResourceMapper.Models;
+using D365WebResourceMapper.Services;
 
 namespace D365WebResourceMapper.Forms
 {
@@ -16,36 +17,38 @@ namespace D365WebResourceMapper.Forms
 
         public GroupEditDialog(IReadOnlyList<string> savedEnvironments, MappingGroup? existing = null)
         {
-            Text = existing == null ? "新建映射分组" : "编辑映射分组";
+            Text = existing == null
+                ? L.T("新建映射分组", "New Mapping Group")
+                : L.T("编辑映射分组", "Edit Mapping Group");
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(520, 185);
+            ClientSize = new Size(540, 185);
             Font = new Font("Microsoft YaHei UI", 9F);
 
             var lblName = new Label
             {
-                Text = "分组名称:",
+                Text = L.T("分组名称:", "Group Name:"),
                 Location = new Point(20, 24),
                 AutoSize = true
             };
             _txtName = new TextBox
             {
-                Location = new Point(125, 21),
+                Location = new Point(145, 21),
                 Width = 370,
                 Text = existing?.Name ?? string.Empty
             };
 
             var lblEnv = new Label
             {
-                Text = "对应环境:",
+                Text = L.T("对应环境:", "Environment URL:"),
                 Location = new Point(20, 66),
                 AutoSize = true
             };
             _cmbEnv = new ComboBox
             {
-                Location = new Point(125, 63),
+                Location = new Point(145, 63),
                 Width = 370,
                 DropDownStyle = ComboBoxStyle.DropDown
             };
@@ -60,8 +63,8 @@ namespace D365WebResourceMapper.Forms
 
             var lblHint = new Label
             {
-                Text = "示例: https://yourorg.crm5.dynamics.com（可从下拉框选已有环境或直接输入）",
-                Location = new Point(125, 92),
+                Text = L.T("示例: https://yourorg.crm5.dynamics.com（可从下拉框选已有环境或直接输入）", "e.g. https://yourorg.crm5.dynamics.com (pick from dropdown or enter manually)"),
+                Location = new Point(145, 92),
                 AutoSize = true,
                 ForeColor = Color.DimGray,
                 Font = new Font("Microsoft YaHei UI", 8F)
@@ -69,8 +72,8 @@ namespace D365WebResourceMapper.Forms
 
             var btnOk = new Button
             {
-                Text = "确定",
-                Location = new Point(325, 134),
+                Text = L.T("确定", "OK"),
+                Location = new Point(345, 134),
                 Size = new Size(80, 32),
                 BackColor = Color.FromArgb(0, 120, 212),
                 ForeColor = Color.White,
@@ -81,7 +84,7 @@ namespace D365WebResourceMapper.Forms
             {
                 if (string.IsNullOrWhiteSpace(_txtName.Text))
                 {
-                    MessageBox.Show(this, "请输入分组名称。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, L.T("请输入分组名称。", "Please enter a group name."), L.T("提示", "Notice"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -93,7 +96,7 @@ namespace D365WebResourceMapper.Forms
                         UriKind.Absolute,
                         out _))
                     {
-                        MessageBox.Show(this, "对应环境 URL 格式不正确。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        MessageBox.Show(this, L.T("对应环境 URL 格式不正确。", "Invalid environment URL format."), L.T("提示", "Notice"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         return;
                     }
                 }
@@ -104,9 +107,9 @@ namespace D365WebResourceMapper.Forms
 
             var btnCancel = new Button
             {
-                Text = "取消",
+                Text = L.T("取消", "Cancel"),
                 DialogResult = DialogResult.Cancel,
-                Location = new Point(415, 134),
+                Location = new Point(435, 134),
                 Size = new Size(80, 32)
             };
 

@@ -2,6 +2,7 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using D365WebResourceMapper.Models;
+using D365WebResourceMapper.Services;
 
 namespace D365WebResourceMapper.Forms
 {
@@ -21,24 +22,24 @@ namespace D365WebResourceMapper.Forms
 
         public LoginDialog(AppConfig config)
         {
-            Text = "登录 Dynamics 365";
+            Text = L.T("登录 Dynamics 365", "Sign In to Dynamics 365");
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(520, 310);
+            ClientSize = new Size(540, 310);
             Font = new Font("Microsoft YaHei UI", 9F);
 
             var lblUrl = new Label
             {
-                Text = "D365 环境地址:",
+                Text = L.T("D365 环境地址:", "D365 Environment URL:"),
                 Location = new Point(20, 22),
                 AutoSize = true
             };
             _txtD365Url = new TextBox
             {
-                Location = new Point(140, 19),
-                Width = 355,
+                Location = new Point(165, 19),
+                Width = 350,
                 Text = string.IsNullOrWhiteSpace(config.D365Url)
                     ? "https://yourorg.crm.dynamics.com"
                     : config.D365Url
@@ -46,8 +47,8 @@ namespace D365WebResourceMapper.Forms
 
             var lblHint = new Label
             {
-                Text = "示例: https://contoso.crm.dynamics.com 或 https://contoso.crm5.dynamics.com",
-                Location = new Point(140, 46),
+                Text = L.T("示例: https://contoso.crm.dynamics.com 或 https://contoso.crm5.dynamics.com", "e.g. https://contoso.crm.dynamics.com or https://contoso.crm5.dynamics.com"),
+                Location = new Point(165, 46),
                 AutoSize = true,
                 ForeColor = Color.DimGray,
                 Font = new Font("Microsoft YaHei UI", 8F)
@@ -55,9 +56,9 @@ namespace D365WebResourceMapper.Forms
 
             var grpAdvanced = new GroupBox
             {
-                Text = "OAuth 应用配置（默认使用微软官方公共 Client ID，通常无需修改）",
+                Text = L.T("OAuth 应用配置（默认使用微软官方公共 Client ID，通常无需修改）", "OAuth App Settings (Microsoft public Client ID by default)"),
                 Location = new Point(20, 74),
-                Size = new Size(475, 145)
+                Size = new Size(495, 145)
             };
 
             var lblTenant = new Label
@@ -69,7 +70,7 @@ namespace D365WebResourceMapper.Forms
             _txtTenantId = new TextBox
             {
                 Location = new Point(120, 27),
-                Width = 338,
+                Width = 358,
                 Text = string.IsNullOrWhiteSpace(config.TenantId) ? "organizations" : config.TenantId
             };
 
@@ -82,7 +83,7 @@ namespace D365WebResourceMapper.Forms
             _txtClientId = new TextBox
             {
                 Location = new Point(120, 63),
-                Width = 338,
+                Width = 358,
                 Text = string.IsNullOrWhiteSpace(config.ClientId)
                     ? "51f81489-12ee-4a9e-aaae-a2591f45987d"
                     : config.ClientId
@@ -97,7 +98,7 @@ namespace D365WebResourceMapper.Forms
             _txtRedirectUri = new TextBox
             {
                 Location = new Point(120, 99),
-                Width = 338,
+                Width = 358,
                 Text = string.IsNullOrWhiteSpace(config.RedirectUri) ? "http://localhost" : config.RedirectUri
             };
 
@@ -110,7 +111,7 @@ namespace D365WebResourceMapper.Forms
 
             _chkForceSelect = new CheckBox
             {
-                Text = "强制弹出账号选择界面（切换其他账号时勾选）",
+                Text = L.T("强制弹出账号选择界面（切换其他账号时勾选）", "Force account picker (check when switching accounts)"),
                 Location = new Point(20, 230),
                 AutoSize = true,
                 Checked = true
@@ -118,9 +119,9 @@ namespace D365WebResourceMapper.Forms
 
             var btnOk = new Button
             {
-                Text = "打开浏览器授权登录",
-                Location = new Point(265, 265),
-                Size = new Size(140, 32),
+                Text = L.T("打开浏览器授权登录", "Sign In via Browser"),
+                Location = new Point(275, 265),
+                Size = new Size(150, 32),
                 BackColor = Color.FromArgb(0, 120, 212),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat
@@ -130,7 +131,7 @@ namespace D365WebResourceMapper.Forms
             {
                 if (string.IsNullOrWhiteSpace(_txtD365Url.Text))
                 {
-                    MessageBox.Show(this, "请输入 D365 环境地址。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, L.T("请输入 D365 环境地址。", "Please enter the D365 environment URL."), L.T("提示", "Notice"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -141,7 +142,7 @@ namespace D365WebResourceMapper.Forms
                         UriKind.Absolute,
                         out _))
                 {
-                    MessageBox.Show(this, "D365 环境地址格式不正确。", "提示", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    MessageBox.Show(this, L.T("D365 环境地址格式不正确。", "Invalid D365 environment URL format."), L.T("提示", "Notice"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
 
@@ -151,9 +152,9 @@ namespace D365WebResourceMapper.Forms
 
             var btnCancel = new Button
             {
-                Text = "取消",
+                Text = L.T("取消", "Cancel"),
                 DialogResult = DialogResult.Cancel,
-                Location = new Point(415, 265),
+                Location = new Point(435, 265),
                 Size = new Size(80, 32)
             };
 

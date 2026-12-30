@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using D365WebResourceMapper.Services;
 using Newtonsoft.Json;
 
 namespace D365WebResourceMapper.Models
@@ -40,28 +41,33 @@ namespace D365WebResourceMapper.Models
         public string RemoteStatusDetail { get; set; } = string.Empty;
 
         [JsonIgnore]
+        public bool IsLocalFileOk => !string.IsNullOrWhiteSpace(LocalFilePath) && File.Exists(LocalFilePath);
+
+        [JsonIgnore]
         public string FileStatus =>
             string.IsNullOrWhiteSpace(LocalFilePath)
-                ? "未选择文件"
-                : (File.Exists(LocalFilePath) ? "正常" : "文件不存在");
+                ? L.T("未选择文件", "Not Selected")
+                : (File.Exists(LocalFilePath) ? L.T("正常", "OK") : L.T("文件不存在", "Missing"));
 
         [JsonIgnore]
         public string RemoteStatusDisplay => RemoteStatus switch
         {
-            RemoteMatchState.Checking => "检测中...",
-            RemoteMatchState.Matched => "✓ 已匹配",
+            RemoteMatchState.Checking => L.T("检测中...", "Checking..."),
+            RemoteMatchState.Matched => L.T("✓ 已匹配", "✓ Matched"),
             RemoteMatchState.NotFound => string.IsNullOrWhiteSpace(RemoteStatusDetail)
-                ? "✗ 未找到"
-                : $"✗ 未找到 ({RemoteStatusDetail})",
+                ? L.T("✗ 未找到", "✗ Not Found")
+                : $"{L.T("✗ 未找到", "✗ Not Found")} ({RemoteStatusDetail})",
             RemoteMatchState.Error => string.IsNullOrWhiteSpace(RemoteStatusDetail)
-                ? "! 检测失败"
-                : $"! 失败: {RemoteStatusDetail}",
-            _ => "未检测"
+                ? L.T("! 检测失败", "! Error")
+                : $"{L.T("! 失败", "! Error")}: {RemoteStatusDetail}",
+            _ => L.T("未检测", "Unchecked")
         };
 
         [JsonIgnore]
         public string LastHitDisplay =>
-            LastHitTime.HasValue ? $"{HitCount} 次 ({LastHitTime.Value:HH:mm:ss})" : "0 次";
+            LastHitTime.HasValue
+                ? L.T($"{HitCount} 次 ({LastHitTime.Value:HH:mm:ss})", $"{HitCount} ({LastHitTime.Value:HH:mm:ss})")
+                : L.T("0 次", "0");
 
         public string NormalizedWebResourceName()
         {

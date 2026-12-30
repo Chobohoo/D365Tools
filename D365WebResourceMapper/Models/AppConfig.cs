@@ -5,6 +5,11 @@ namespace D365WebResourceMapper.Models
     public class AppConfig
     {
         /// <summary>
+        /// UI language: "zh-CN" (default) or "en-US".
+        /// </summary>
+        public string Language { get; set; } = "zh-CN";
+
+        /// <summary>
         /// Dynamics 365 / Dataverse environment URL, e.g. https://org.crm.dynamics.com
         /// </summary>
         public string D365Url { get; set; } = string.Empty;

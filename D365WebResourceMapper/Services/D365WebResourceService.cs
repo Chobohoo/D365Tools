@@ -150,7 +150,7 @@ namespace D365WebResourceMapper.Services
                         item.RemoteStatus = RemoteMatchState.Matched;
                         item.RemoteStatusDetail = id.Value.ToString();
                         matchedCount++;
-                        progress?.Report($"[D365 已找到] {wrName}");
+                        progress?.Report(L.T($"[D365 已找到] {wrName}", $"[D365 Found] {wrName}"));
                     }
                     else
                     {
@@ -161,13 +161,15 @@ namespace D365WebResourceMapper.Services
                         var suggestions = await FindSimilarWebResourcesAsync(client, fileName, ct).ConfigureAwait(false);
                         if (suggestions.Count > 0)
                         {
-                            item.RemoteStatusDetail = $"相似: {suggestions[0]}";
-                            progress?.Report($"[D365 未找到] {wrName} -> 发现相似名称: {string.Join(", ", suggestions)}");
+                            item.RemoteStatusDetail = L.T($"相似: {suggestions[0]}", $"Similar: {suggestions[0]}");
+                            progress?.Report(L.T(
+                                $"[D365 未找到] {wrName} -> 发现相似名称: {string.Join(", ", suggestions)}",
+                                $"[D365 Not Found] {wrName} -> Similar: {string.Join(", ", suggestions)}"));
                         }
                         else
                         {
                             item.RemoteStatusDetail = string.Empty;
-                            progress?.Report($"[D365 未找到] {wrName}");
+                            progress?.Report(L.T($"[D365 未找到] {wrName}", $"[D365 Not Found] {wrName}"));
                         }
                     }
                 }
@@ -175,13 +177,15 @@ namespace D365WebResourceMapper.Services
                 {
                     item.RemoteStatus = RemoteMatchState.Error;
                     item.RemoteStatusDetail = ex.Message;
-                    progress?.Report($"[检测失败] {wrName}: {ex.Message}");
+                    progress?.Report(L.T($"[检测失败] {wrName}: {ex.Message}", $"[Check Failed] {wrName}: {ex.Message}"));
                 }
 
                 onItemUpdated?.Invoke();
             }
 
-            progress?.Report($"D365 远端匹配检测完成：已匹配 {matchedCount} 个，未找到 {notFoundCount} 个。");
+            progress?.Report(L.T(
+                $"D365 远端匹配检测完成：已匹配 {matchedCount} 个，未找到 {notFoundCount} 个。",
+                $"D365 remote check finished: {matchedCount} matched, {notFoundCount} not found."));
         }
 
         public async Task<PublishSummary> SaveAndPublishAsync(
@@ -196,7 +200,7 @@ namespace D365WebResourceMapper.Services
                 return summary;
             }
 
-            progress?.Report("正在获取 D365 授权令牌...");
+            progress?.Report(L.T("正在获取 D365 授权令牌...", "Acquiring D365 access token..."));
             var session = await _authService.GetValidSessionAsync(config, ct).ConfigureAwait(false);
 
             using var client = CreateHttpClient(session);
@@ -209,34 +213,34 @@ namespace D365WebResourceMapper.Services
                 var wrName = item.NormalizedWebResourceName();
                 if (string.IsNullOrWhiteSpace(wrName))
                 {
-                    summary.Failed.Add(("(空名称)", "WebResource 名称为空"));
+                    summary.Failed.Add((L.T("(空名称)", "(Empty Name)"), L.T("WebResource 名称为空", "WebResource name is empty")));
                     continue;
                 }
 
                 if (string.IsNullOrWhiteSpace(item.LocalFilePath) || !File.Exists(item.LocalFilePath))
                 {
-                    summary.Failed.Add((wrName, $"本地文件不存在: {item.LocalFilePath}"));
-                    progress?.Report($"[跳过] {wrName} - 本地文件不存在");
+                    summary.Failed.Add((wrName, L.T($"本地文件不存在: {item.LocalFilePath}", $"Local file not found: {item.LocalFilePath}")));
+                    progress?.Report(L.T($"[跳过] {wrName} - 本地文件不存在", $"[Skipped] {wrName} - Local file not found"));
                     continue;
                 }
 
                 try
                 {
-                    progress?.Report($"正在查询 WebResource: {wrName} ...");
+                    progress?.Report(L.T($"正在查询 WebResource: {wrName} ...", $"Querying WebResource: {wrName} ..."));
                     var webResourceId = await FindWebResourceIdAsync(client, wrName, ct).ConfigureAwait(false);
                     if (!webResourceId.HasValue)
                     {
                         item.RemoteStatus = RemoteMatchState.NotFound;
                         item.RemoteStatusDetail = string.Empty;
-                        summary.Failed.Add((wrName, "D365 中未找到同名的 WebResource"));
-                        progress?.Report($"[失败] 未在 D365 中找到: {wrName}");
+                        summary.Failed.Add((wrName, L.T("D365 中未找到同名的 WebResource", "WebResource not found in D365")));
+                        progress?.Report(L.T($"[失败] 未在 D365 中找到: {wrName}", $"[Failed] Not found in D365: {wrName}"));
                         continue;
                     }
 
                     item.RemoteStatus = RemoteMatchState.Matched;
                     item.RemoteStatusDetail = webResourceId.Value.ToString();
 
-                    progress?.Report($"正在上传内容: {wrName} ...");
+                    progress?.Report(L.T($"正在上传内容: {wrName} ...", $"Uploading content: {wrName} ..."));
                     var bytes = File.ReadAllBytes(item.LocalFilePath);
                     var base64 = Convert.ToBase64String(bytes);
 
@@ -244,25 +248,31 @@ namespace D365WebResourceMapper.Services
 
                     updatedIds.Add(webResourceId.Value);
                     summary.Succeeded.Add(wrName);
-                    progress?.Report($"[已保存] {wrName} ({bytes.Length:N0} bytes)");
+                    progress?.Report(L.T($"[已保存] {wrName} ({bytes.Length:N0} bytes)", $"[Saved] {wrName} ({bytes.Length:N0} bytes)"));
                 }
                 catch (Exception ex)
                 {
                     summary.Failed.Add((wrName, ex.Message));
-                    progress?.Report($"[失败] {wrName}: {ex.Message}");
+                    progress?.Report(L.T($"[失败] {wrName}: {ex.Message}", $"[Failed] {wrName}: {ex.Message}"));
                 }
             }
 
             if (updatedIds.Count > 0)
             {
-                progress?.Report($"正在批量发布 {updatedIds.Count} 个 WebResource (PublishXml)...");
+                progress?.Report(L.T(
+                    $"正在批量发布 {updatedIds.Count} 个 WebResource (PublishXml)...",
+                    $"Publishing {updatedIds.Count} WebResource(s) (PublishXml)..."));
                 await PublishWebResourcesAsync(client, updatedIds, ct).ConfigureAwait(false);
                 summary.Published = true;
-                progress?.Report($"[发布完成] 成功保存并发布 {updatedIds.Count} 个 WebResource。");
+                progress?.Report(L.T(
+                    $"[发布完成] 成功保存并发布 {updatedIds.Count} 个 WebResource。",
+                    $"[Published] Successfully saved and published {updatedIds.Count} WebResource(s)."));
             }
             else
             {
-                progress?.Report("没有成功保存的 WebResource，已跳过发布步骤。");
+                progress?.Report(L.T(
+                    "没有成功保存的 WebResource，已跳过发布步骤。",
+                    "No WebResources were saved; skipped publishing."));
             }
 
             return summary;
