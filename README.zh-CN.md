@@ -6,6 +6,12 @@
 
 ---
 
+## 界面预览
+
+![D365 WebResource Mapper 界面预览](./docs/screenshot.png)
+
+---
+
 ## 核心功能
 
 - **多文件本地映射（无侵入、停止即恢复）**
