@@ -191,8 +191,8 @@ namespace D365WebResourceMapper.Forms
             _lblHosts = new Label { Location = new Point(176, 19), AutoSize = true };
             _txtHosts = new TextBox
             {
-                Location = new Point(256, 16),
-                Width = 290,
+                Location = new Point(272, 16),
+                Width = 280,
                 Text = string.IsNullOrWhiteSpace(_config.TargetHostPatterns)
                     ? "*.dynamics.com;*.dynamics.cn"
                     : _config.TargetHostPatterns
@@ -200,7 +200,7 @@ namespace D365WebResourceMapper.Forms
 
             _btnToggleProxy = new Button
             {
-                Location = new Point(560, 12),
+                Location = new Point(564, 12),
                 Size = new Size(156, 32),
                 BackColor = Color.FromArgb(16, 124, 16),
                 ForeColor = Color.White,
@@ -211,7 +211,7 @@ namespace D365WebResourceMapper.Forms
 
             _lblProxyStatus = new Label
             {
-                Location = new Point(728, 19),
+                Location = new Point(732, 19),
                 AutoSize = true,
                 ForeColor = Color.DimGray
             };
@@ -261,6 +261,7 @@ namespace D365WebResourceMapper.Forms
             {
                 Dock = DockStyle.Fill,
                 AutoSize = false,
+                UseMnemonic = false,
                 Padding = new Padding(10, 4, 6, 4),
                 TextAlign = ContentAlignment.MiddleLeft,
                 ForeColor = Color.FromArgb(146, 64, 14),
@@ -343,17 +344,17 @@ namespace D365WebResourceMapper.Forms
             };
 
             _btnAdd = new Button { Location = new Point(14, 9), Size = new Size(98, 30) };
-            _btnBatch = new Button { Location = new Point(118, 9), Size = new Size(102, 30) };
-            _btnEdit = new Button { Location = new Point(226, 9), Size = new Size(64, 30) };
-            _btnDelete = new Button { Location = new Point(296, 9), Size = new Size(68, 30) };
-            _btnSelectAll = new Button { Location = new Point(378, 9), Size = new Size(76, 30) };
-            _btnUnselectAll = new Button { Location = new Point(460, 9), Size = new Size(84, 30) };
+            _btnBatch = new Button { Location = new Point(118, 9), Size = new Size(110, 30) };
+            _btnEdit = new Button { Location = new Point(234, 9), Size = new Size(64, 30) };
+            _btnDelete = new Button { Location = new Point(304, 9), Size = new Size(68, 30) };
+            _btnSelectAll = new Button { Location = new Point(384, 9), Size = new Size(84, 30) };
+            _btnUnselectAll = new Button { Location = new Point(474, 9), Size = new Size(100, 30) };
 
             _btnCheckRemote = new Button
             {
-                Size = new Size(146, 32),
+                Size = new Size(172, 32),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Location = new Point(toolbarPanel.Width - 372, 8),
+                Location = new Point(toolbarPanel.Width - 398, 8),
                 BackColor = Color.FromArgb(230, 240, 250),
                 ForeColor = Color.FromArgb(0, 90, 158),
                 FlatStyle = FlatStyle.Flat
@@ -463,7 +464,7 @@ namespace D365WebResourceMapper.Forms
             };
 
             var logHeader = new Panel { Dock = DockStyle.Top, Width = ClientSize.Width - 24, Height = 26 };
-            _lblLog = new Label { Location = new Point(0, 4), AutoSize = true, Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold) };
+            _lblLog = new Label { Location = new Point(0, 4), AutoSize = true, UseMnemonic = false, Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold) };
             _progressBar = new ProgressBar
             {
                 Location = new Point(360, 3),
