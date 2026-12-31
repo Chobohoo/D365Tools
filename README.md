@@ -8,7 +8,7 @@ A lightweight **.NET Framework 4.8 (WinForms)** desktop utility for Dynamics 365
 
 ## Screenshot
 
-![D365 WebResource Mapper Screenshot](./docs/screenshot.png)
+![D365 WebResource Mapper Screenshot](./docs/screenshot-en.png)
 
 ---
 
