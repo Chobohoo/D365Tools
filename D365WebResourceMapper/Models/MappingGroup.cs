@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using D365WebResourceMapper.Services;
+using Newtonsoft.Json;
 
 namespace D365WebResourceMapper.Models
 {
@@ -16,9 +18,16 @@ namespace D365WebResourceMapper.Models
 
         public List<MappingItem> Mappings { get; set; } = new List<MappingItem>();
 
+        [JsonIgnore]
+        public string DisplayName =>
+            string.Equals(Name, "默认分组", StringComparison.Ordinal) ||
+            string.Equals(Name, "Default Group", StringComparison.OrdinalIgnoreCase)
+                ? L.T("默认分组", "Default Group")
+                : Name;
+
         public override string ToString()
         {
-            return Name;
+            return DisplayName;
         }
     }
 }

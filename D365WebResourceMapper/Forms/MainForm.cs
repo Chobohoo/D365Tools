@@ -639,6 +639,7 @@ namespace D365WebResourceMapper.Forms
 
             UpdateAccountDisplay(_lastAccountDisplay, _lastEnvDisplay);
             UpdateSavePublishButtonText();
+            RefreshGroupSelectors();
             _grid.Refresh();
         }
 
@@ -1143,8 +1144,8 @@ namespace D365WebResourceMapper.Forms
             {
                 var groupCopy = targetGroup;
                 var label = string.IsNullOrWhiteSpace(groupCopy.EnvironmentUrl)
-                    ? groupCopy.Name
-                    : $"{groupCopy.Name}  ({groupCopy.EnvironmentUrl})";
+                    ? groupCopy.DisplayName
+                    : $"{groupCopy.DisplayName}  ({groupCopy.EnvironmentUrl})";
                 var subItem = new ToolStripMenuItem(label);
                 subItem.Click += (s, args) => MoveSelectedMappingsToGroup(selectedItems, groupCopy);
                 moveMenuItem.DropDownItems.Add(subItem);
@@ -1164,8 +1165,8 @@ namespace D365WebResourceMapper.Forms
             {
                 var groupCopy = targetGroup;
                 var label = string.IsNullOrWhiteSpace(groupCopy.EnvironmentUrl)
-                    ? groupCopy.Name
-                    : $"{groupCopy.Name}  ({groupCopy.EnvironmentUrl})";
+                    ? groupCopy.DisplayName
+                    : $"{groupCopy.DisplayName}  ({groupCopy.EnvironmentUrl})";
                 var subItem = new ToolStripMenuItem(label);
                 subItem.Click += (s, args) => CloneSelectedMappingsToGroup(selectedItems, groupCopy);
                 cloneMenuItem.DropDownItems.Add(subItem);

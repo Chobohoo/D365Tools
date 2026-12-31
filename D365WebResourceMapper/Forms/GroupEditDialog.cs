@@ -37,7 +37,7 @@ namespace D365WebResourceMapper.Forms
             {
                 Location = new Point(145, 21),
                 Width = 370,
-                Text = existing?.Name ?? string.Empty
+                Text = existing?.DisplayName ?? string.Empty
             };
 
             var lblEnv = new Label
